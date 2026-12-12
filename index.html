@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" data-i18n-content="metaDescricao" content="Radiante Estúdio — estúdio indie que desenvolve a game engine Estrela Cadente, em C++ moderno, 2D e 3D, leve e moderna." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zMS40IDQ5IDEyMy4yIDEzMy41IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlJhZGlhbnRlIj4KPHJlY3QgeD0iLTMxLjQiIHk9IjQ5IiB3aWR0aD0iMTIzLjIiIGhlaWdodD0iMTMzLjUiIGZpbGw9IiMwYjBiMGIiLz4KPGcgZmlsbD0iI0VDRUNFQyI+PHBhdGggZD0iTTUwLjMsOTIuNyBMLTE1LjksMTY1LjMgTC0xNS41LDE3OS40IEwtMS43LDE3Ni40IEw1Mi43LDk0LjYgWiIvPjxwYXRoIGQ9Ik02MC45LDEwMi44IEwzOS44LDE2OS44IEw0NC43LDE3OS41IEw1My40LDE3Mi45IEw2My44LDEwMy41IFoiLz48cGF0aCBkPSJNMzkuMCw4NC4xIEwtMjQuMSwxMTAuMSBMLTI4LjQsMTIwLjEgTC0xNy43LDEyMi41IEw0MC40LDg2LjggWiIvPjxwYXRoIGQ9Ik03NS44LDExMS42IEw3OS4wLDE0OS43IEw4NC45LDE1NC43IEw4OC44LDE0Ny45IEw3OC44LDExMS4xIFoiLz48cGF0aCBkPSJNMjguMCw3MS40IEwtMTAuMiw3MC42IEwtMTUuOCw3Ni4wIEwtOS41LDgwLjYgTDI4LjIsNzQuNCBaIi8+PC9nPgo8cGF0aCBkPSJNNzAuMCw1Mi4wIEw3My42LDY2LjQgTDg4LjAsNzAuMCBMNzMuNiw3My42IEw3MC4wLDg4LjAgTDY2LjQsNzMuNiBMNTIuMCw3MC4wIEw2Ni40LDY2LjQgWiIgZmlsbD0iI0Y1QTUyNCIvPgo8L3N2Zz4K" />
+    <title>Radiante Estúdio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0b0b0b;
+        --bg-2: #101010;
+        --panel: #161616;
+        --ink: #ECECEC;
+        --muted: #b9b9b9;
+        --faint: #8f8f8f;
+        --amber: #F5A524;
+        --amber-strong: #F5A524;
+        --amber-dim: rgba(245, 165, 36, 0.14);
+        --line: rgba(245, 165, 36, 0.18);
+        --line-soft: rgba(236, 236, 236, 0.09);
+        --radius: 18px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      ::selection { background: var(--amber); color: #1a1204; }
+      a { color: inherit; }
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .skip {
+        position: absolute; left: 16px; top: -60px; z-index: 50;
+        background: var(--amber); color: #1a1204; font-weight: 600;
+        padding: 10px 16px; border-radius: 8px; text-decoration: none;
+        transition: top 0.2s ease;
+      }
+      .skip:focus { top: 12px; }
+      .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+      /* ---------- topo ---------- */
+      header.topo {
+        position: relative; z-index: 5;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px; padding: 20px 0;
+      }
+      .marca {
+        display: inline-flex; align-items: center; gap: 12px;
+        text-decoration: none; font-family: "Sora", sans-serif;
+        font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em;
+        min-height: 44px; flex: none;
+      }
+      .marca .simbolo { height: 40px; width: auto; display: block; flex: none; }
+      nav.menu { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      nav.menu a {
+        text-decoration: none; color: var(--muted); font-size: 0.95rem;
+        padding: 8px 12px; border-radius: 999px; min-height: 36px;
+        display: inline-flex; align-items: center;
+        transition: color 0.15s ease, background 0.15s ease;
+      }
+      nav.menu a:hover { color: var(--ink); background: var(--amber-dim); }
+      .idioma {
+        display: inline-flex; align-items: center; margin-left: 10px;
+        font-family: "IBM Plex Mono", monospace;
+      }
+      .idioma button {
+        appearance: none; background: none; border: 0; cursor: pointer;
+        font: inherit; font-size: 0.85rem; letter-spacing: 0.06em;
+        color: var(--muted); padding: 8px 6px; min-height: 36px;
+        border-radius: 999px; transition: color 0.15s ease;
+      }
+      .idioma button:hover { color: var(--ink); }
+      .idioma button.ativo { color: var(--amber); font-weight: 500; }
+      .idioma .separador { color: var(--faint); font-size: 0.8rem; }
+
+      /* ---------- hero ---------- */
+      .hero {
+        position: relative;
+        padding: clamp(56px, 11vw, 128px) 0 clamp(72px, 12vw, 140px);
+        overflow: hidden;
+      }
+      #ceu { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .hero .conteudo { position: relative; z-index: 2; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px;
+        padding: 0; margin: -1px; overflow: hidden;
+        clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+      }
+      .hero h1 {
+        margin: 0 0 8px;
+        width: min(560px, 100%);
+      }
+      .hero h1 .wordmark-hero {
+        display: block; width: 100%; height: auto;
+      }
+      .hero h1 .estudio {
+        display: flex; justify-content: space-between;
+        width: 100%;
+        font-family: "Sora", sans-serif;
+        font-size: clamp(1.15rem, 4.6vw, 1.85rem);
+        line-height: 1; font-weight: 600;
+        text-transform: uppercase; color: var(--amber);
+        margin-top: clamp(14px, 2.6vw, 24px);
+      }
+      .hero .frase {
+        font-size: clamp(1.25rem, 3.2vw, 1.7rem);
+        line-height: 1.35; color: var(--ink);
+        margin: 34px 0 0; max-width: 34ch; font-weight: 500;
+      }
+      .hero .frase em { color: var(--amber); font-style: normal; }
+      .hero .apoio { color: var(--muted); margin: 18px 0 0; max-width: 52ch; }
+      .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 38px; }
+      .botao {
+        display: inline-flex; align-items: center; gap: 9px;
+        min-height: 48px; padding: 12px 22px; border-radius: 999px;
+        text-decoration: none; font-weight: 600; font-size: 1rem;
+        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      }
+      .botao.primario { background: var(--amber); color: #1a1204; }
+      .botao.primario:hover { background: var(--amber-strong); }
+      .botao.secundario { border: 1px solid var(--line); color: var(--ink); background: rgba(17, 17, 17, 0.55); }
+      .botao:hover { transform: translateY(-1px); }
+      .botao.secundario:hover { border-color: rgba(245, 165, 36, 0.45); }
+      .botao svg { flex: none; }
+
+      /* símbolo oficial da Radiante */
+      .simbolo-hero {
+        position: absolute; z-index: 1; pointer-events: none;
+        right: max(20px, calc((100vw - 1120px) / 2));
+        top: clamp(36px, 6vw, 72px);
+        width: min(460px, 36vw); height: auto; display: block;
+      }
+      @media (max-width: 720px) {
+        header.topo { flex-wrap: wrap; row-gap: 4px; padding: 16px 0 10px; }
+        .marca .simbolo { height: 34px; }
+        nav.menu { gap: 0; flex-wrap: nowrap; margin-left: auto; }
+        nav.menu a { padding: 8px 5px; font-size: 0.85rem; white-space: nowrap; }
+        .idioma { margin-left: 2px; }
+        .idioma button { padding: 8px 3px; font-size: 0.82rem; }
+        .hero { padding-top: 36px; }
+        .simbolo-hero {
+          position: relative; right: auto; top: auto;
+          width: min(190px, 52vw);
+          margin: 0 20px 30px auto;
+        }
+      }
+
+      /* ---------- seções ---------- */
+      section { position: relative; }
+      .rotulo {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--amber); margin: 0 0 14px;
+        display: flex; align-items: center; gap: 12px;
+      }
+      .rotulo::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+      h2 {
+        font-family: "Sora", sans-serif;
+        font-size: clamp(2rem, 5.5vw, 3.1rem);
+        line-height: 1.08; letter-spacing: -0.015em;
+        margin: 0; font-weight: 700;
+      }
+
+      /* engine */
+      .engine { padding: clamp(64px, 10vw, 110px) 0; border-top: 1px solid var(--line-soft); background: var(--bg-2); }
+      .engine-grade {
+        display: grid; grid-template-columns: 1.05fr 0.95fr;
+        gap: clamp(36px, 6vw, 76px); align-items: start; margin-top: 8px;
+      }
+      @media (max-width: 820px) { .engine-grade { grid-template-columns: 1fr; } }
+      .emblema-e { width: 124px; height: auto; display: block; margin-bottom: 26px; }
+      .status {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: "IBM Plex Mono", monospace; font-size: 0.82rem;
+        color: var(--amber); border: 1px solid var(--line);
+        background: var(--amber-dim);
+        padding: 6px 14px; border-radius: 999px; margin-bottom: 22px;
+      }
+      .status .pulso {
+        width: 7px; height: 7px; border-radius: 50%; background: var(--amber);
+        animation: pulso 2.2s ease-in-out infinite;
+      }
+      @keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+      .engine p.desc { color: var(--muted); margin: 20px 0 0; max-width: 54ch; }
+      .engine p.desc strong { color: var(--ink); font-weight: 600; }
+      .engine .nota { color: var(--faint); font-size: 0.95rem; margin: 22px 0 0; }
+
+      ul.recursos { list-style: none; margin: 6px 0 0; padding: 0; }
+      ul.recursos li {
+        display: grid; grid-template-columns: 44px 1fr; gap: 14px;
+        padding: 18px 2px; border-top: 1px solid var(--line-soft);
+        align-items: baseline;
+      }
+      ul.recursos li:last-child { border-bottom: 1px solid var(--line-soft); }
+      ul.recursos .num {
+        font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; color: var(--amber);
+      }
+      ul.recursos h3 {
+        font-family: "Sora", sans-serif; font-size: 1.12rem; font-weight: 600;
+        margin: 0 0 3px;
+      }
+      ul.recursos p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+
+      /* sobre */
+      .sobre { padding: clamp(64px, 10vw, 110px) 0; border-top: 1px solid var(--line-soft); }
+      .sobre-grade {
+        display: grid; grid-template-columns: 0.9fr 1.1fr;
+        gap: clamp(32px, 6vw, 76px); align-items: start;
+      }
+      @media (max-width: 820px) { .sobre-grade { grid-template-columns: 1fr; } }
+      .sobre p { color: var(--muted); margin: 0 0 18px; max-width: 58ch; }
+      .sobre-grade > div:last-child p:first-child { color: var(--ink); font-size: 1.14rem; }
+      .sobre strong { color: var(--ink); font-weight: 600; }
+
+      /* rodapé */
+      footer {
+        border-top: 1px solid var(--line-soft);
+        padding: 44px 0 calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--bg-2);
+      }
+      .rodape-grade {
+        display: flex; flex-wrap: wrap; gap: 20px 40px;
+        align-items: center; justify-content: space-between;
+      }
+      .rodape-marca {
+        display: flex; align-items: center; gap: 12px; margin: 0;
+        font-family: "Sora", sans-serif; font-weight: 700;
+      }
+      .rodape-marca .simbolo { height: 42px; width: auto; display: block; flex: none; }
+      .rodape-marca .wordmark { height: 22px; width: auto; display: block; flex: none; }
+      .rodape-marca span { color: var(--muted); font-weight: 400; font-size: 0.95rem; }
+      .rodape-links { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+      .rodape-links a {
+        color: var(--muted); text-decoration: none; font-size: 0.95rem;
+        padding: 8px 10px; min-height: 36px; display: inline-flex; align-items: center; gap: 8px;
+        border-radius: 999px; transition: color 0.15s ease, background 0.15s ease;
+      }
+      .rodape-links a:hover { color: var(--amber); background: var(--amber-dim); }
+      .rodape-nota { color: var(--faint); font-size: 0.9rem; margin: 26px 0 0; font-family: "IBM Plex Mono", monospace; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo" data-i18n="pular">Pular para o conteúdo</a>
+
+    <div class="wrap">
+      <header class="topo">
+        <a class="marca" href="#" aria-label="Radiante Estúdio — início" data-i18n-aria="marcaInicio">
+          <svg class="simbolo" xmlns="http://www.w3.org/2000/svg" viewBox="-31.4 49 123.2 133.5" aria-hidden="true" focusable="false">
+            <g fill="#ECECEC"><path d="M50.3,92.7 L-15.9,165.3 L-15.5,179.4 L-1.7,176.4 L52.7,94.6 Z"/><path d="M60.9,102.8 L39.8,169.8 L44.7,179.5 L53.4,172.9 L63.8,103.5 Z"/><path d="M39.0,84.1 L-24.1,110.1 L-28.4,120.1 L-17.7,122.5 L40.4,86.8 Z"/><path d="M75.8,111.6 L79.0,149.7 L84.9,154.7 L88.8,147.9 L78.8,111.1 Z"/><path d="M28.0,71.4 L-10.2,70.6 L-15.8,76.0 L-9.5,80.6 L28.2,74.4 Z"/></g>
+<path d="M70.0,52.0 L73.6,66.4 L88.0,70.0 L73.6,73.6 L70.0,88.0 L66.4,73.6 L52.0,70.0 L66.4,66.4 Z" fill="#F5A524"/>
+          </svg>
+        </a>
+        <nav class="menu" aria-label="Navegação principal" data-i18n-aria="navPrincipal">
+          <a href="#engine">Estrela Cadente</a>
+          <a href="#estudio" data-i18n="navEstudio">O estúdio</a>
+          <a href="https://github.com/estudioradiante" target="_blank" rel="noopener">GitHub</a>
+          <span class="idioma" role="group" aria-label="Idioma" data-i18n-aria="idiomaGrupo">
+            <button type="button" class="ativo" data-lang="pt" aria-pressed="true" aria-label="Português" lang="pt-BR">PT</button>
+            <span class="separador" aria-hidden="true">|</span>
+            <button type="button" data-lang="en" aria-pressed="false" aria-label="English" lang="en">EN</button>
+          </span>
+        </nav>
+      </header>
+    </div>
+
+    <main id="conteudo">
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="titulo">
+        <canvas id="ceu" aria-hidden="true"></canvas>
+        <svg class="simbolo-hero" xmlns="http://www.w3.org/2000/svg" viewBox="-31.4 49 123.2 133.5" aria-hidden="true" focusable="false">
+          <g fill="#ECECEC"><path d="M50.3,92.7 L-15.9,165.3 L-15.5,179.4 L-1.7,176.4 L52.7,94.6 Z"/><path d="M60.9,102.8 L39.8,169.8 L44.7,179.5 L53.4,172.9 L63.8,103.5 Z"/><path d="M39.0,84.1 L-24.1,110.1 L-28.4,120.1 L-17.7,122.5 L40.4,86.8 Z"/><path d="M75.8,111.6 L79.0,149.7 L84.9,154.7 L88.8,147.9 L78.8,111.1 Z"/><path d="M28.0,71.4 L-10.2,70.6 L-15.8,76.0 L-9.5,80.6 L28.2,74.4 Z"/></g>
+<path d="M70.0,52.0 L73.6,66.4 L88.0,70.0 L73.6,73.6 L70.0,88.0 L66.4,73.6 L52.0,70.0 L66.4,66.4 Z" fill="#F5A524"/>
+        </svg>
+
+        <div class="wrap conteudo">
+          <h1 id="titulo">
+            <span class="sr-only">Radiante Estúdio</span>
+            <svg class="wordmark-hero" xmlns="http://www.w3.org/2000/svg" viewBox="-21.5 -9.5 643 119" aria-hidden="true" focusable="false">
+              <defs><clipPath id="band-hero"><rect x="-60" y="-7.5" width="220" height="115"/></clipPath></defs>
+              <g fill="none" stroke="#ECECEC" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="10">
+                <g clip-path="url(#band-hero)"><path d="M0,107.5 V0 H33 C51,0 59,12 59,28 C59,44 51,56 33,56 H0 M30,56 L68.8,120"/></g>
+                <g transform="translate(86,0)" clip-path="url(#band-hero)"><path d="M-5.6,120 L35,-20 L75.6,120"/></g>
+                <g transform="translate(178,0)"><path d="M0,0 V100 H24 C48,100 60,80 60,50 C60,20 48,0 24,0 Z"/></g>
+                <g transform="translate(268,0)"><path d="M0,-7.5 V107.5"/></g>
+                <g transform="translate(290,0)" clip-path="url(#band-hero)"><path d="M-5.6,120 L35,-20 L75.6,120"/></g>
+                <g transform="translate(382,0)" clip-path="url(#band-hero)"><path d="M0,107.5 V-20 L60,120 V-7.5"/></g>
+                <g transform="translate(460,0)"><path d="M0,0 H62 M31,0 V107.5"/></g>
+                <g transform="translate(542,0)"><path d="M58,0 H0 V100 H58 M22,50 H52"/></g>
+              </g>
+            </svg>
+            <span class="estudio" aria-hidden="true"><span>E</span><span>S</span><span>T</span><span>Ú</span><span>D</span><span>I</span><span>O</span></span>
+          </h1>
+          <p class="frase" data-i18n="frase">Criamos jogos — e a <em>tecnologia</em> que os move.</p>
+          <p class="apoio" data-i18n="apoio">
+            Um estúdio indie construindo a própria game engine, a Estrela Cadente:
+            leve, moderna e feita para dar forma às nossas ideias sem peso extra no caminho.
+          </p>
+          <div class="acoes">
+            <a class="botao primario" href="#engine">
+              <span data-i18n="botaoEngine">Conhecer a Estrela Cadente</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M3.5 9 8 13.5 12.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="botao secundario" href="https://github.com/estudioradiante" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.35.78 1.05.78 2.12v3.14c0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              <span data-i18n="botaoGitHub">GitHub do estúdio</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engine -->
+      <section class="engine" id="engine" aria-labelledby="titulo-engine">
+        <div class="wrap">
+          <p class="rotulo" data-i18n="rotuloEngine">A engine</p>
+          <div class="engine-grade">
+            <div>
+              <!-- Logo oficial da Estrela Cadente -->
+              <svg class="emblema-e" xmlns="http://www.w3.org/2000/svg" viewBox="-81.64 -47.08 157.64 94.16" aria-hidden="true" focusable="false"><g transform="skewX(-12)"><path d="M-70,-35.5 L34,-43 L34,-25 L-70,-32.5 Z" fill="#ECECEC"/><path d="M-44,-1.5 L24,-7.47 Q36.79,-8.6 39.43,-12.97 Q43.13,-19.07 44,-28 Q46.5,-2.5 72,0 Q46.5,2.5 44,28 Q43.13,19.07 39.43,12.97 Q36.79,8.6 24,7.47 L-44,1.5 Z" fill="#ECECEC"/><path d="M-70,32.5 L34,25 L34,43 L-70,35.5 Z" fill="#ECECEC"/></g></svg>
+
+              <span class="status"><span class="pulso" aria-hidden="true"></span><span data-i18n="status">Em desenvolvimento</span></span>
+              <h2 id="titulo-engine">Estrela Cadente</h2>
+              <p class="desc" data-i18n="descEngine1">
+                A engine própria da Radiante, escrita em <strong>C++ moderno</strong> para
+                jogos <strong>2D e 3D</strong>. A proposta é simples: ser
+                <strong>leve e moderna</strong> — rápida de abrir, direta de usar e sem
+                camadas que não servem ao jogo.
+              </p>
+              <p class="desc" data-i18n="descEngine2">
+                Ela está em desenvolvimento ativo e ainda não foi lançada publicamente.
+                É sobre ela que os jogos do estúdio vão nascer.
+              </p>
+            </div>
+
+            <div>
+              <ul class="recursos">
+                <li>
+                  <span class="num">01</span>
+                  <div>
+                    <h3 data-i18n="recurso1Titulo">Editor próprio</h3>
+                    <p data-i18n="recurso1Texto">Ambiente visual para montar cenas e iterar no jogo sem sair da engine.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">02</span>
+                  <div>
+                    <h3 data-i18n="recurso2Titulo">Renderer 2D e 3D</h3>
+                    <p data-i18n="recurso2Texto">Renderização para os dois mundos, do sprite ao modelo tridimensional.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">03</span>
+                  <div>
+                    <h3 data-i18n="recurso3Titulo">Áudio</h3>
+                    <p data-i18n="recurso3Texto">Sistema de som integrado para música e efeitos dentro do jogo.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">04</span>
+                  <div>
+                    <h3>ECS</h3>
+                    <p data-i18n="recurso4Texto">Arquitetura de entidades e componentes para organizar a lógica do jogo.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">05</span>
+                  <div>
+                    <h3 data-i18n="recurso5Titulo">Serialização de cenas</h3>
+                    <p data-i18n="recurso5Texto">Cenas salvas e carregadas em formato próprio, prontas para o editor e o runtime.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sobre -->
+      <section class="sobre" id="estudio" aria-labelledby="titulo-estudio">
+        <div class="wrap sobre-grade">
+          <div>
+            <p class="rotulo" data-i18n="rotuloEstudio">O estúdio</p>
+            <h2 id="titulo-estudio" data-i18n="tituloEstudio">Pequeno por escolha, ambicioso por natureza</h2>
+          </div>
+          <div>
+            <p data-i18n="sobre1">
+              A <strong>Radiante Estúdio</strong> é um estúdio indie de jogos que decidiu
+              construir também as próprias ferramentas.
+            </p>
+            <p data-i18n="sobre2">
+              Em vez de adaptar as ideias ao que uma engine pronta permite, estamos
+              criando a Estrela Cadente do zero — para que cada jogo do estúdio nasça
+              sobre uma base leve, moderna e feita sob medida para o que queremos criar.
+            </p>
+            <p data-i18n="sobre3">
+              É um caminho mais longo, e é exatamente esse o ponto: conhecer cada
+              linha da tecnologia por trás dos nossos jogos, do primeiro pixel ao
+              último som.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="rodape-grade">
+          <div class="rodape-marca">
+          <svg class="simbolo" xmlns="http://www.w3.org/2000/svg" viewBox="-31.4 49 123.2 133.5" aria-hidden="true" focusable="false">
+            <g fill="#ECECEC"><path d="M50.3,92.7 L-15.9,165.3 L-15.5,179.4 L-1.7,176.4 L52.7,94.6 Z"/><path d="M60.9,102.8 L39.8,169.8 L44.7,179.5 L53.4,172.9 L63.8,103.5 Z"/><path d="M39.0,84.1 L-24.1,110.1 L-28.4,120.1 L-17.7,122.5 L40.4,86.8 Z"/><path d="M75.8,111.6 L79.0,149.7 L84.9,154.7 L88.8,147.9 L78.8,111.1 Z"/><path d="M28.0,71.4 L-10.2,70.6 L-15.8,76.0 L-9.5,80.6 L28.2,74.4 Z"/></g>
+<path d="M70.0,52.0 L73.6,66.4 L88.0,70.0 L73.6,73.6 L70.0,88.0 L66.4,73.6 L52.0,70.0 L66.4,66.4 Z" fill="#F5A524"/>
+          </svg>
+          <svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-21.5 -9.5 643 119" role="img" aria-label="RADIANTE">
+            <defs><clipPath id="band-rodape"><rect x="-60" y="-7.5" width="220" height="115"/></clipPath></defs>
+            <g fill="none" stroke="#ECECEC" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="10">
+              <g clip-path="url(#band-rodape)"><path d="M0,107.5 V0 H33 C51,0 59,12 59,28 C59,44 51,56 33,56 H0 M30,56 L68.8,120"/></g>
+              <g transform="translate(86,0)" clip-path="url(#band-rodape)"><path d="M-5.6,120 L35,-20 L75.6,120"/></g>
+              <g transform="translate(178,0)"><path d="M0,0 V100 H24 C48,100 60,80 60,50 C60,20 48,0 24,0 Z"/></g>
+              <g transform="translate(268,0)"><path d="M0,-7.5 V107.5"/></g>
+              <g transform="translate(290,0)" clip-path="url(#band-rodape)"><path d="M-5.6,120 L35,-20 L75.6,120"/></g>
+              <g transform="translate(382,0)" clip-path="url(#band-rodape)"><path d="M0,107.5 V-20 L60,120 V-7.5"/></g>
+              <g transform="translate(460,0)"><path d="M0,0 H62 M31,0 V107.5"/></g>
+              <g transform="translate(542,0)"><path d="M58,0 H0 V100 H58 M22,50 H52"/></g>
+            </g>
+          </svg>
+          <span>Estúdio</span>
+        </div>
+          <nav class="rodape-links" aria-label="Links do rodapé" data-i18n-aria="navRodape">
+            <a href="#engine">Estrela Cadente</a>
+            <a href="#estudio" data-i18n="rodapeEstudio">O estúdio</a>
+            <a href="https://github.com/estudioradiante" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.35.78 1.05.78 2.12v3.14c0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              github.com/estudioradiante
+            </a>
+          </nav>
+        </div>
+        <p class="rodape-nota">estudioradiante.com.br</p>
+      </div>
+    </footer>
+
+    <script>
+      // Céu estrelado discreto no hero; estático se o usuário prefere menos movimento.
+      (function () {
+        var canvas = document.getElementById("ceu");
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var estrelas = [];
+        var raf = null;
+
+        function dimensionar() {
+          var pai = canvas.parentElement;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = pai.clientWidth * dpr;
+          canvas.height = pai.clientHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var qtd = Math.round((pai.clientWidth * pai.clientHeight) / 14000);
+          estrelas = [];
+          for (var i = 0; i < qtd; i++) {
+            estrelas.push({
+              x: Math.random() * pai.clientWidth,
+              y: Math.random() * pai.clientHeight,
+              r: Math.random() * 1.3 + 0.3,
+              fase: Math.random() * Math.PI * 2,
+              velocidade: 0.4 + Math.random() * 0.9,
+              ambar: Math.random() < 0.22
+            });
+          }
+        }
+
+        function desenhar(t) {
+          var pai = canvas.parentElement;
+          ctx.clearRect(0, 0, pai.clientWidth, pai.clientHeight);
+          for (var i = 0; i < estrelas.length; i++) {
+            var e = estrelas[i];
+            var brilho = reduzido ? 0.55 : 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(e.fase + t * 0.001 * e.velocidade));
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fillStyle = e.ambar
+              ? "rgba(245, 165, 36," + brilho + ")"
+              : "rgba(236, 236, 236," + brilho * 0.8 + ")";
+            ctx.fill();
+          }
+          if (!reduzido) raf = requestAnimationFrame(desenhar);
+        }
+
+        dimensionar();
+        if (reduzido) { desenhar(0); }
+        else { raf = requestAnimationFrame(desenhar); }
+
+        var timer = null;
+        window.addEventListener("resize", function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            dimensionar();
+            if (reduzido) desenhar(0);
+          }, 180);
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (reduzido) return;
+          if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; }
+          else if (!raf) { raf = requestAnimationFrame(desenhar); }
+        });
+      })();
+    </script>
+    <script>
+      // Alternador de idioma PT | EN. Português é o padrão ao abrir; os textos
+      // originais são guardados e restaurados ao voltar para PT.
+      (function () {
+        var ingles = {
+          metaDescricao: "Radiante Estúdio — an indie studio developing the Estrela Cadente game engine in modern C++, for 2D and 3D, lightweight and modern.",
+          pular: "Skip to content",
+          marcaInicio: "Radiante Estúdio — home",
+          navPrincipal: "Main navigation",
+          navEstudio: "The studio",
+          idiomaGrupo: "Language",
+          frase: "We make games — and the <em>technology</em> that powers them.",
+          apoio: "An indie studio building its own game engine, Estrela Cadente: lightweight, modern, and made to give shape to our ideas without extra weight along the way.",
+          botaoEngine: "Discover Estrela Cadente",
+          botaoGitHub: "The studio on GitHub",
+          rotuloEngine: "The engine",
+          status: "In development",
+          descEngine1: "Radiante's own engine, written in <strong>modern C++</strong> for <strong>2D and 3D</strong> games. The idea is simple: to be <strong>lightweight and modern</strong> — quick to open, straightforward to use, and free of layers that don't serve the game.",
+          descEngine2: "It is in active development and hasn't been released publicly yet. It is the foundation on which the studio's games will be born.",
+          recurso1Titulo: "A custom editor",
+          recurso1Texto: "A visual environment for building scenes and iterating on the game without leaving the engine.",
+          recurso2Titulo: "2D and 3D renderer",
+          recurso2Texto: "Rendering for both worlds, from the sprite to the three-dimensional model.",
+          recurso3Titulo: "Audio",
+          recurso3Texto: "An integrated sound system for music and effects inside the game.",
+          recurso4Texto: "An entity and component architecture for organizing the game's logic.",
+          recurso5Titulo: "Scene serialization",
+          recurso5Texto: "Scenes saved and loaded in a custom format, ready for both the editor and the runtime.",
+          rotuloEstudio: "The studio",
+          tituloEstudio: "Small by choice, ambitious by nature",
+          sobre1: "<strong>Radiante Estúdio</strong> is an indie game studio that decided to build its own tools, too.",
+          sobre2: "Instead of adapting our ideas to what an off-the-shelf engine allows, we are creating Estrela Cadente from scratch — so that every game from the studio is born on a lightweight, modern foundation, tailored to what we want to create.",
+          sobre3: "It is a longer road, and that is exactly the point: to know every line of the technology behind our games, from the first pixel to the last sound.",
+          navRodape: "Footer links",
+          rodapeEstudio: "The studio"
+        };
+
+        var guardados = [];
+        function registrar(seletor, atributo, ler, escrever) {
+          var elementos = document.querySelectorAll(seletor);
+          Array.prototype.forEach.call(elementos, function (el) {
+            guardados.push({
+              el: el,
+              chave: el.getAttribute(atributo),
+              original: ler(el),
+              escrever: escrever
+            });
+          });
+        }
+        registrar("[data-i18n]", "data-i18n",
+          function (el) { return el.innerHTML; },
+          function (el, valor) { el.innerHTML = valor; });
+        registrar("[data-i18n-aria]", "data-i18n-aria",
+          function (el) { return el.getAttribute("aria-label"); },
+          function (el, valor) { el.setAttribute("aria-label", valor); });
+        registrar("[data-i18n-content]", "data-i18n-content",
+          function (el) { return el.getAttribute("content"); },
+          function (el, valor) { el.setAttribute("content", valor); });
+
+        var botoes = document.querySelectorAll(".idioma button[data-lang]");
+        function aplicar(idioma) {
+          var en = idioma === "en";
+          document.documentElement.lang = en ? "en" : "pt-BR";
+          guardados.forEach(function (item) {
+            var valor = en && ingles[item.chave] ? ingles[item.chave] : item.original;
+            item.escrever(item.el, valor);
+          });
+          Array.prototype.forEach.call(botoes, function (botao) {
+            var ativo = botao.getAttribute("data-lang") === idioma;
+            botao.classList.toggle("ativo", ativo);
+            botao.setAttribute("aria-pressed", ativo ? "true" : "false");
+          });
+        }
+
+        Array.prototype.forEach.call(botoes, function (botao) {
+          botao.addEventListener("click", function () {
+            aplicar(botao.getAttribute("data-lang"));
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
